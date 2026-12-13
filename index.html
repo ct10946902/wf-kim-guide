@@ -82,13 +82,12 @@ const GUIDE_HTML = `
     <ul>
       <li>左边选人，上面点标签筛类型，顶上搜索框直接搜台词或角色。</li>
       <li>搜索支持中文和英文原句，比如搜 <kbd>confess</kbd> 或 <kbd>表白</kbd>。</li>
-      <li>拿不准的时候先筛「坏结局·无法约会」，把雷全看一遍再动手。</li>
+      <li>拿不准的时候先筛「坏结局」，把雷全看一遍再动手。</li>
     </ul>
 
     <h2>标签含义</h2>
     <ul>
-      <li><b>坏结局·无法约会</b>：选了就锁死，这人再也约不到。</li>
-      <li><b>坏结局</b>：会导致坏结局的选项（新四人）。</li>
+      <li><b>坏结局</b>：选了就锁死，这人再也约不到。</li>
       <li><b>分手</b>：已经恋爱了，选这个会分手。</li>
       <li><b>表白路线</b>：表白链的一环，顺序不能乱。</li>
       <li><b>wiki攻略</b>：维基原文能印证。</li>
@@ -109,9 +108,8 @@ const GUIDE_HTML = `
 `;
 
 const TYPES = {
-  "雷":     { color: "#c0392b", label: "坏结局·无法约会" },
+  "坏结局": { color: "#c0392b", label: "坏结局" },
   "分手":   { color: "#d35400", label: "分手" },
-  "坏结局": { color: "#8e44ad", label: "坏结局" },
   "表白":   { color: "#27ae60", label: "表白路线" },
   "补救":   { color: "#2980b9", label: "补救/解锁" },
   "恋爱中": { color: "#b7950b", label: "恋爱中分支" },
@@ -127,13 +125,29 @@ const GROUPS = [
   { name: "寓言与边疆", chars: ["荣誉称号"] }
 ];
 
+// 角色英文名，供搜索用
+const CHAR_EN = {
+  "亚瑟": "Arthur",
+  "昆西": "Quincy",
+  "阿米尔": "Amir",
+  "碧": "Aoi",
+  "埃莉诺": "Eleanor",
+  "莱蒂": "Lettie",
+  "罗瑟": "Roathe",
+  "里昂": "Lyon",
+  "玛丽": "Marie",
+  "弗莱尔": "Flare",
+  "米尼娃&维利米尔": "Minerva Velimir",
+  "卡娅": "Kaya"
+};
+
 const DATA = [
   // ---------- 罗瑟 ----------
   { c:"罗瑟", lv:"平淡(1)", t:"牵红线交易（第3话题）", say:"请问——你是怎么回到现在的？ → 没错，我承认我确实知道（差分无此项，直接下一项） → 我真的不知道该怎么解释这一切。 → 我只是想赢得你们其中一位的芳心 → 三选一 → 我不会失败？ → 成交", type:"补救", note:"需平淡好感 + 收集21份语音留言；踩雷后的保底", src:"网友攻略" },
-  { c:"罗瑟", lv:"信任(4)", t:"第2话题", say:"你是奥罗金人。很显然你憎恨周围的每一个人。是什么让你没这么做？", type:"雷", src:"网友攻略" },
-  { c:"罗瑟", lv:"信任(4)", t:"第3话题", say:"罗瑟？下地狱吧。", type:"雷", note:"维基：选择后对话结束，Roathe 无法约会", src:"已核对" },
+  { c:"罗瑟", lv:"信任(4)", t:"第2话题", say:"你是奥罗金人。很显然你憎恨周围的每一个人。是什么让你没这么做？", type:"坏结局", src:"网友攻略" },
+  { c:"罗瑟", lv:"信任(4)", t:"第3话题", say:"罗瑟？下地狱吧。", type:"坏结局", note:"维基：选择后对话结束，Roathe 无法约会", src:"已核对" },
   { c:"罗瑟", lv:"信任(4)", t:"第4话题（维基原句）", say:"There's no other reason you're letting everyone live?（网友攻略译文为“要么直说，要么就别说……”，维基中未找到该译文的后半句）", type:"待核对", note:"维基玩家原句见 Rank 4 第4段，结果未标注", src:"已核对" },
-  { c:"罗瑟", lv:"信任(4)", t:"第7话题", say:"我做不到。我不知道，因为我再也不会踏进那里一步了。", type:"雷", src:"网友攻略" },
+  { c:"罗瑟", lv:"信任(4)", t:"第7话题", say:"我做不到。我不知道，因为我再也不会踏进那里一步了。", type:"坏结局", src:"网友攻略" },
   { c:"罗瑟", lv:"亲密(5)", t:"第1话题", say:"我忘了。对不起！  /  我不是故意要骗你的，只是没想到事情会这么严重。", type:"待验证", note:"网友攻略标注为坏结局；维基未找到此句", src:"网友攻略" },
   { c:"罗瑟", lv:"恋爱中·亲密(5)", t:"第3话题", say:"对不起，但我……我改变主意了。我并不是真的爱你。", type:"待验证", note:"网友攻略标注为恋爱中分支；维基未找到此句", src:"网友攻略" },
   { c:"罗瑟", lv:"恋爱中·亲密(5)", t:"第5话题", say:"我有。我觉得你满嘴胡说八道。", type:"恋爱中", note:"维基原句：I think you're full of shit.（Rank 5 Close 第8段），结果未标注", src:"网友攻略" },
@@ -142,21 +156,21 @@ const DATA = [
 
   // ---------- 里昂 ----------
   { c:"里昂", lv:"解锁条件", t:"首次对话", say:"玛丽需达到喜欢(3)，才会解锁里昂的第一段聊天（需要当面与里昂对话）。", type:"补救", note:"维基：Lyon's chats and shop unlock once Marie reaches Liked", src:"已核对" },
-  { c:"里昂", lv:"亲密(5)", t:"第1话题（向里昂表白后）", say:"算了，不说了", type:"雷", note:"维基原句：> Never mind.（Rank 5 Close 第1段），结束对话，未标注锁死", src:"网友攻略" },
+  { c:"里昂", lv:"亲密(5)", t:"第1话题（向里昂表白后）", say:"算了，不说了", type:"坏结局", note:"维基原句：> Never mind.（Rank 5 Close 第1段），结束对话，未标注锁死", src:"网友攻略" },
   { c:"里昂", lv:"踩里昂雷 + 答应罗瑟牵红线", t:"里昂和好话题", say:"我不知道他说了我会道歉。", type:"待验证", note:"网友攻略标注为坏结局；维基未找到此句", src:"网友攻略" },
 
   // ---------- 玛丽 ----------
   { c:"玛丽", lv:"解锁条件", t:"玛丽", say:"罗瑟与玛丽需完成《The Old Peace》任务后才能在即时通联系。", type:"补救", note:"维基：Marie and Roathe require completion of The Old Peace quest", src:"已核对" },
   { c:"玛丽", lv:"喜欢(3)", t:"第4话题（维基）", say:"抱歉，我那样做是不是冒犯到了你？", type:"待验证", note:"维基：此句是玛丽本人台词（喜欢(3)第4段），不是玩家选项，速查页位置有误", src:"已核对" },
   { c:"玛丽", lv:"喜欢(3)", t:"第1话题", say:"我从来没有信任过他，我只是不想吓跑你。", type:"待验证", note:"网友攻略标注为坏结局；维基未找到此句", src:"网友攻略" },
-  { c:"玛丽", lv:"喜欢(3)", t:"第1话题（前提：友好第2话题选过“我……很遗憾你受了他的蒙骗”或“倒没有，他很会骗人”）", say:"我们必须跟着英择谛。我觉得无论他去哪我们只能跟着他。他是我们阻止虚空无情之物的唯一机会。", type:"雷", note:"维基：选项原句 We have to stick with Entrati…（Rank 3 第1段），后续 Yes, we must stay strong!，结果未标注", src:"网友攻略" },
+  { c:"玛丽", lv:"喜欢(3)", t:"第1话题（前提：友好第2话题选过“我……很遗憾你受了他的蒙骗”或“倒没有，他很会骗人”）", say:"我们必须跟着英择谛。我觉得无论他去哪我们只能跟着他。他是我们阻止虚空无情之物的唯一机会。", type:"坏结局", note:"维基：选项原句 We have to stick with Entrati…（Rank 3 第1段），后续 Yes, we must stay strong!，结果未标注", src:"网友攻略" },
   { c:"玛丽", lv:"喜欢(3)", t:"第5话题（前提：自己信奉太阳神）", say:"承认自己撒谎，但选：我以为这会很有趣？", type:"待验证", note:"维基：承认撒谎的原句存在（I should confess now that I was lying…），但“我以为这会很有趣”维基未找到", src:"网友攻略" },
   { c:"玛丽", lv:"信任(4)", t:"第1话题（谈及里昂）", say:"我可不想费心去收拾他的尸体。  /  我只想知道他是否值得信赖，还是他早已伤痕累累。", type:"待核对", note:"维基：原句见 Rank 4 第5段（Has Lyon ever scared you?），结果未标注", src:"网友攻略" },
-  { c:"玛丽", lv:"信任(4)", t:"第4话题", say:"不，确切地说，不是游戏。英择谛不可信，除了假装站在你这边，我不知道还有什么其他办法可以说服你。", type:"雷", note:"维基：选择后标注 Locks out of romance（无法约会）", src:"已核对" },
+  { c:"玛丽", lv:"信任(4)", t:"第4话题", say:"不，确切地说，不是游戏。英择谛不可信，除了假装站在你这边，我不知道还有什么其他办法可以说服你。", type:"坏结局", note:"维基：选择后标注 Locks out of romance（无法约会）", src:"已核对" },
   { c:"玛丽", lv:"信任(4)", t:"第5话题", say:"我厌倦了作戏，对不起。", type:"待验证", note:"维基未找到此句。“不，不是游戏”已见于上一条（第4话题）", src:"网友攻略" },
   { c:"玛丽", lv:"亲密(5)", t:"第1话题（争执英择谛时）", say:"[坦白心意] 我很在乎你……  /  [表白心意] 恐怕是我一直都在努力……", type:"待验证", note:"维基有 [Confess feelings] I care about you. More than I've let on…；[表白心意] 版本未找到", src:"网友攻略" },
   { c:"玛丽", lv:"亲密(5)", t:"第2话题（维基）", say:"这听起来很愚蠢，我想我做这么多只是想保护好你", type:"表白", note:"维基：选此项后玛丽回应，并同意约会。与网友攻略原文“导致无法约会”相反，待查原网友攻略的前提条件", src:"已核对" },
-  { c:"玛丽", lv:"和玛丽恋爱·挚友(6)", t:"第1话题", say:"对不起，我还没准备好接受你的表白", type:"雷", note:"维基：I'm sorry, I'm not ready for this. → Marie: I must go. {Convo. Ends}，未标注锁死", src:"网友攻略" },
+  { c:"玛丽", lv:"和玛丽恋爱·挚友(6)", t:"第1话题", say:"对不起，我还没准备好接受你的表白", type:"坏结局", note:"维基：I'm sorry, I'm not ready for this. → Marie: I must go. {Convo. Ends}，未标注锁死", src:"网友攻略" },
   { c:"玛丽", lv:"踩玛丽雷 + 答应罗瑟牵红线", t:"玛丽和好话题", say:"算了，这显然是个错误  /  表白心意后选：想了一下，还是算了", type:"待验证", note:"网友攻略标注为坏结局；维基未找到玩家选项（“This conversation was a mistake”是玛丽台词）", src:"网友攻略" },
 
   // ---------- 亚瑟 ----------
@@ -164,57 +178,57 @@ const DATA = [
   { c:"亚瑟", lv:"喜欢(3)", t:"第1话题（表白链，未触发上一条时）", say:"改天再说。:)", type:"表白", note:"维基原句：Rain check. :) → 对话结束，无表白结局标注", src:"网友攻略" },
   { c:"亚瑟", lv:"喜欢(3)", t:"第3话题（网友攻略原文为表白链）", say:"我是不是又提到了敏感话题？→ 亚瑟答：正是。→ 我并不是想让你不高兴。→ 我只是想更了解你。真的。→ 我这么做是因为我在乎你。", type:"待验证", note:"维基：到 I'm just trying to get to know you more 为止，亚瑟回应 I'm not mad. I'm just not ready to spill, yet. 无表白分支", src:"网友攻略" },
   { c:"亚瑟", lv:"信任(4)", t:"第3话题（表白链，未触发前三条时）", say:"（亚瑟问“甚？”）选：我。 → 你并不孤单，有我在你身边。", type:"表白", note:"维基原句：Me. → You aren't alone. I'm here with you. 无表白结局标注", src:"网友攻略" },
-  { c:"亚瑟", lv:"信任(4)", t:"第5话题（正与他人约会）", say:"你是我真正*喜欢*的人。  /  如果我说我的恋情是假的，其实我喜欢你呢？  /  嗯，是啊，我厌倦了等待。", type:"雷", note:"维基：选择后亚瑟说 You can forget about anything ever happening between us. We can stay friends", src:"已核对" },
-  { c:"亚瑟", lv:"亲密(5)", t:"第3话题（已表达好感）", say:"亚瑟问“在你眼里，一切都是看脸的吗？”，选：是啊？", type:"雷", note:"维基原句：Yeah? → 亚瑟建议去找 Quincy，对话结束。另有 [Do not date Arthur.] 分支", src:"网友攻略" },
-  { c:"亚瑟", lv:"亲密(5)", t:"第7话题（曾恋爱、正与他人恋爱）", say:"亚瑟：“我想我就不该指望你会单身太久。”选：噢……", type:"雷", note:"维基原句：Oh… → Grow up, Arthur. {Convo ends}", src:"网友攻略" },
-  { c:"亚瑟", lv:"亲密(5)", t:"第1话题（正与他人约会）", say:"选包含“我喜欢你”的选项", type:"雷", note:"维基原句：Because I still have feelings for you… → Deplorable. {Convo ends}", src:"网友攻略" },
-  { c:"亚瑟", lv:"亲密(5)", t:"第1话题（未约会，隔天表白话题）", say:"我一直回来是因为我喜欢你 → 隔天表白话题 → 选：笑死，不要。[不和亚瑟约会]", type:"雷", note:"维基：Hell no. [Do not date Arthur.]", src:"已核对" },
-  { c:"亚瑟", lv:"未约会", t:"骂亚瑟“二货” → 隔天二货话题", say:"真是逗我玩的？ → 选：我的幽默就是这么奇葩。", type:"雷", note:"维基原句：I have a sick sense of humor. {Convo ends}", src:"网友攻略" },
-  { c:"亚瑟", lv:"昆西牵红线成功", t:"亚瑟约会话题", say:"其实，我改变主意了。", type:"雷", note:"维基原句：Actually, I change my mind. {Convo ends}", src:"网友攻略" },
+  { c:"亚瑟", lv:"信任(4)", t:"第5话题（正与他人约会）", say:"你是我真正*喜欢*的人。  /  如果我说我的恋情是假的，其实我喜欢你呢？  /  嗯，是啊，我厌倦了等待。", type:"坏结局", note:"维基：选择后亚瑟说 You can forget about anything ever happening between us. We can stay friends", src:"已核对" },
+  { c:"亚瑟", lv:"亲密(5)", t:"第3话题（已表达好感）", say:"亚瑟问“在你眼里，一切都是看脸的吗？”，选：是啊？", type:"坏结局", note:"维基原句：Yeah? → 亚瑟建议去找 Quincy，对话结束。另有 [Do not date Arthur.] 分支", src:"网友攻略" },
+  { c:"亚瑟", lv:"亲密(5)", t:"第7话题（曾恋爱、正与他人恋爱）", say:"亚瑟：“我想我就不该指望你会单身太久。”选：噢……", type:"坏结局", note:"维基原句：Oh… → Grow up, Arthur. {Convo ends}", src:"网友攻略" },
+  { c:"亚瑟", lv:"亲密(5)", t:"第1话题（正与他人约会）", say:"选包含“我喜欢你”的选项", type:"坏结局", note:"维基原句：Because I still have feelings for you… → Deplorable. {Convo ends}", src:"网友攻略" },
+  { c:"亚瑟", lv:"亲密(5)", t:"第1话题（未约会，隔天表白话题）", say:"我一直回来是因为我喜欢你 → 隔天表白话题 → 选：笑死，不要。[不和亚瑟约会]", type:"坏结局", note:"维基：Hell no. [Do not date Arthur.]", src:"已核对" },
+  { c:"亚瑟", lv:"未约会", t:"骂亚瑟“二货” → 隔天二货话题", say:"真是逗我玩的？ → 选：我的幽默就是这么奇葩。", type:"坏结局", note:"维基原句：I have a sick sense of humor. {Convo ends}", src:"网友攻略" },
+  { c:"亚瑟", lv:"昆西牵红线成功", t:"亚瑟约会话题", say:"其实，我改变主意了。", type:"坏结局", note:"维基原句：Actually, I change my mind. {Convo ends}", src:"网友攻略" },
   { c:"亚瑟", lv:"亲密(5)·已恋爱", t:"第4话题（亚瑟问漂泊者是否会回来）", say:"呃。  /  经过这次对话之后？我在想我不会。  /  我不能这样对你……我们现在就了结这段关系。[与亚瑟分手]", type:"分手", note:"维基：I can't do this to you… We need to end this now. [Break up with Arthur.]", src:"已核对" },
-  { c:"亚瑟", lv:"亲密(5)·已恋爱", t:"第5话题（亚瑟问漂泊者是否信任他）", say:"抱歉，我做不到，就是做不到。  /  不。", type:"雷", note:"维基：Do you trust me? → No. → Then that's that. {Convo ends}；另有 I'm sorry. I can't do this. → 暂停关系，未标注锁死", src:"网友攻略" },
+  { c:"亚瑟", lv:"亲密(5)·已恋爱", t:"第5话题（亚瑟问漂泊者是否信任他）", say:"抱歉，我做不到，就是做不到。  /  不。", type:"坏结局", note:"维基：Do you trust me? → No. → Then that's that. {Convo ends}；另有 I'm sorry. I can't do this. → 暂停关系，未标注锁死", src:"网友攻略" },
   { c:"亚瑟", lv:"挚友(6)·已恋爱", t:"话题", say:"你把我弄得快要睡着了。", type:"分手", note:"维基：Arthur: This was a mistake. We're done. {Convo ends}（关系直接结束）", src:"已核对" },
 
   // ---------- 昆西 ----------
-  { c:"昆西", lv:"信任(4)", t:"第3话题（昆西问为什么不回双衍王境）", say:"我不再需要它了。那里没有什么值得的，为什么还要去？", type:"雷", note:"维基原句：I don't need it anymore. There's nothing of value, so why go?", src:"网友攻略" },
-  { c:"昆西", lv:"亲密(5)", t:"第1话题", say:"比被逼到墙角更让我讨厌的是什么？最后通牒。我不干了。  /  不。去他的。我不干了。……[结束]  /  那我们就完了。", type:"雷", note:"维基：I don't deal well with being cornered. / No. Screw this. I'm out. {Convo. Ends}", src:"网友攻略" },
-  { c:"昆西", lv:"亲密(5)·次日固定话题", t:"顺利聊完第1话题后的次日", say:"我本来还期待听到一些更加震撼的事情。听完我的故事，你就只有这些？  /  我走了。我不玩这个游戏了。[结束]", type:"雷", note:"维基：I was really expecting something more impressive… / I'm walking away. {Convo Ends}", src:"网友攻略" },
+  { c:"昆西", lv:"信任(4)", t:"第3话题（昆西问为什么不回双衍王境）", say:"我不再需要它了。那里没有什么值得的，为什么还要去？", type:"坏结局", note:"维基原句：I don't need it anymore. There's nothing of value, so why go?", src:"网友攻略" },
+  { c:"昆西", lv:"亲密(5)", t:"第1话题", say:"比被逼到墙角更让我讨厌的是什么？最后通牒。我不干了。  /  不。去他的。我不干了。……[结束]  /  那我们就完了。", type:"坏结局", note:"维基：I don't deal well with being cornered. / No. Screw this. I'm out. {Convo. Ends}", src:"网友攻略" },
+  { c:"昆西", lv:"亲密(5)·次日固定话题", t:"顺利聊完第1话题后的次日", say:"我本来还期待听到一些更加震撼的事情。听完我的故事，你就只有这些？  /  我走了。我不玩这个游戏了。[结束]", type:"坏结局", note:"维基：I was really expecting something more impressive… / I'm walking away. {Convo Ends}", src:"网友攻略" },
   { c:"昆西", lv:"挚友(6)·已恋爱", t:"话题", say:"我……哦。对不起，我还没有准备好接受这样的承诺。", type:"分手", note:"维基：I... oh. I'm sorry, I'm really not ready for this kind of commitment. → break up with Quincy", src:"已核对" },
 
   // ---------- 阿米尔 ----------
   { c:"阿米尔", lv:"喜欢(3)", t:"第5话题（已在友好第2话题承诺“如果你想聊聊，我就在这里。”）", say:"阿米尔问那个提议是否算数时，选：兄弟，自己的问题自己解决。[结束]", type:"待验证", note:"网友攻略标注为坏结局；维基未找到此句", src:"网友攻略" },
   { c:"阿米尔", lv:"信任(4)", t:"第1话题（曾与阿米尔恋爱、当前未与他人恋爱）", say:"阿米尔提出约会时，选：我知道。但我想你了。:(", type:"待验证", note:"网友攻略标注为坏结局；维基未找到此句", src:"网友攻略" },
-  { c:"阿米尔", lv:"信任(4)", t:"第1话题（另一组选项）", say:"我想知道，和一个速度能达到每小时14484公里的人做爱是什么感觉。  /  阿米尔说“糟糕糟糕糟糕”时选：呃。算了。  /  阿米尔说“我不想撒谎说我并没有真的很想你”时选：那真是……太可悲了。", type:"雷", note:"维基：I want to know what is feels like to make love to someone who goes 9000 mph. → Ugh. Never mind（之后未标注结局）", src:"网友攻略" },
-  { c:"阿米尔", lv:"信任(4)", t:"第2话题（建议阿米尔找自己或亚瑟聊聊）", say:"隔天亚瑟噩梦话题 → 阿米尔说“所以……是啊，谢谢你漂泊者”时，选：打哈欠。", type:"雷", note:"维基：Yawn 选项未标注 {Convo Ends}", src:"网友攻略" },
-  { c:"阿米尔", lv:"信任(4)·正与他人恋爱", t:"第5话题", say:"嘿，性感宝贝！", type:"雷", note:"维基：Rank 4 Trusted 第5段，回应 Amir: no stop gross ew 并结束对话。网友攻略中“9000 mph”在第1话题，维基中两者不相连", src:"网友攻略" },
-  { c:"阿米尔", lv:"亲密(5)·已恋爱", t:"第1话题（阿米尔说“我最近有点儿难受”）", say:"选：我现在不行。[结束]  /  不行。；阿米尔说“我明白了”时选：我已经受够了。[结束]", type:"雷", note:"维基：I can't right now. [End.]（“我已经受够了”维基未找到）", src:"网友攻略" },
+  { c:"阿米尔", lv:"信任(4)", t:"第1话题（另一组选项）", say:"我想知道，和一个速度能达到每小时14484公里的人做爱是什么感觉。  /  阿米尔说“糟糕糟糕糟糕”时选：呃。算了。  /  阿米尔说“我不想撒谎说我并没有真的很想你”时选：那真是……太可悲了。", type:"坏结局", note:"维基：I want to know what is feels like to make love to someone who goes 9000 mph. → Ugh. Never mind（之后未标注结局）", src:"网友攻略" },
+  { c:"阿米尔", lv:"信任(4)", t:"第2话题（建议阿米尔找自己或亚瑟聊聊）", say:"隔天亚瑟噩梦话题 → 阿米尔说“所以……是啊，谢谢你漂泊者”时，选：打哈欠。", type:"坏结局", note:"维基：Yawn 选项未标注 {Convo Ends}", src:"网友攻略" },
+  { c:"阿米尔", lv:"信任(4)·正与他人恋爱", t:"第5话题", say:"嘿，性感宝贝！", type:"坏结局", note:"维基：Rank 4 Trusted 第5段，回应 Amir: no stop gross ew 并结束对话。网友攻略中“9000 mph”在第1话题，维基中两者不相连", src:"网友攻略" },
+  { c:"阿米尔", lv:"亲密(5)·已恋爱", t:"第1话题（阿米尔说“我最近有点儿难受”）", say:"选：我现在不行。[结束]  /  不行。；阿米尔说“我明白了”时选：我已经受够了。[结束]", type:"坏结局", note:"维基：I can't right now. [End.]（“我已经受够了”维基未找到）", src:"网友攻略" },
   { c:"阿米尔", lv:"亲密(5)", t:"第1话题（提到 Ordis）", say:"谎称“奥丹卡瑞斯睡了 Ballas 老婆”", type:"待验证", note:"网友攻略标注为坏结局；维基未找到此句", src:"网友攻略" },
   { c:"阿米尔", lv:"挚友(6)·已恋爱", t:"话题", say:"好，那好，那我们以后再谈。[结束]", type:"待验证", note:"维基未找到此句（“We'll talk later”仅见于喜欢(3)第1段）", src:"网友攻略" },
 
   // ---------- 碧 ----------
-  { c:"碧", lv:"阿米尔平淡(1)后 → 碧信任(4)", t:"第1话题（前提：在阿米尔平淡第1话题聊过“制作网站”）", say:"拜托，傻瓜，跟上我们的节奏吧。", type:"雷", note:"维基原句：C'mon dummy, catch up.（Rank 4 第1段），结果未标注；前提未核对", src:"网友攻略" },
+  { c:"碧", lv:"阿米尔平淡(1)后 → 碧信任(4)", t:"第1话题（前提：在阿米尔平淡第1话题聊过“制作网站”）", say:"拜托，傻瓜，跟上我们的节奏吧。", type:"坏结局", note:"维基原句：C'mon dummy, catch up.（Rank 4 第1段），结果未标注；前提未核对", src:"网友攻略" },
   { c:"碧", lv:"昆西牵红线成功", t:"碧约会话题", say:"其实，还是算了吧。不用了。", type:"待验证", note:"网友攻略标注为坏结局；维基未找到此句", src:"网友攻略" },
-  { c:"碧", lv:"挚友(6)·未恋爱", t:"话题", say:"既然事情已经解决了？那我得离开了，回到我属于的未来。  /  哈哈。你把一个愿望用在了*这个*上？", type:"雷", note:"维基原句：…I'm out of here and heading back to the future where I belong. / Lol. You used a wish on *that*?；锁死标注仅适用于已恋爱分支", src:"网友攻略" },
-  { c:"碧", lv:"挚友(6)·已恋爱", t:"话题", say:"哈哈。你把一个愿望用在了*这个*上？  /  我真的很高兴我们是朋友。还是炮友的那种。  /  我觉得我还没有准备好做出这种承诺……  /  慢着慢着——这对我来说只是种玩玩的关系，抱歉。", type:"雷", note:"维基：i gtg. 结局注释：If dating Aoi, this will force a break-up and prevent you from being able to date her again.", src:"已核对" },
+  { c:"碧", lv:"挚友(6)·未恋爱", t:"话题", say:"既然事情已经解决了？那我得离开了，回到我属于的未来。  /  哈哈。你把一个愿望用在了*这个*上？", type:"坏结局", note:"维基原句：…I'm out of here and heading back to the future where I belong. / Lol. You used a wish on *that*?；锁死标注仅适用于已恋爱分支", src:"网友攻略" },
+  { c:"碧", lv:"挚友(6)·已恋爱", t:"话题", say:"哈哈。你把一个愿望用在了*这个*上？  /  我真的很高兴我们是朋友。还是炮友的那种。  /  我觉得我还没有准备好做出这种承诺……  /  慢着慢着——这对我来说只是种玩玩的关系，抱歉。", type:"坏结局", note:"维基：i gtg. 结局注释：If dating Aoi, this will force a break-up and prevent you from being able to date her again.", src:"已核对" },
 
   // ---------- 埃莉诺 ----------
-  { c:"埃莉诺", lv:"喜欢(3)", t:"第2话题（埃莉诺问“我不明白你为什么还没有结束这场谈话”）", say:"我在等你做这个决定呢。你是想选择捷径，放任自己发疯？还是从沙发上站起来，奋力一战？", type:"雷", note:"维基：I'm waiting for you to make up your mind… → Boolean EleanorNoDate is now true", src:"已核对" },
-  { c:"埃莉诺", lv:"信任(4)", t:"第1话题（埃莉诺问“如果我彻底变了……你会杀了我吗？”）", say:"选：绝不。 → 隔天怪物话题，选：说实话？……那我就得阻止你。  /  会。……它必须被消灭。", type:"雷", note:"维基：选 Sure 或怪物话题中的 Yes、Honestly… 均设置 EleanorNoDate（无法约会）；选 Never 仅结束对话", src:"已核对" },
-  { c:"埃莉诺", lv:"亲密(5)", t:"第2话题（埃莉诺提未婚夫）", say:"至少他在死的时候认为他是在做对的事……", type:"雷", note:"维基：恋爱中设置 IsDating=false、EleanorNoDate=true；非恋爱同样设置 NoDate", src:"已核对" },
-  { c:"埃莉诺", lv:"亲密(5)", t:"第2话题（问舌头的看法）", say:"挺恶心的，但为了你，我愿意忽略它。", type:"雷", note:"维基：It's gross, but for you, I'll look past it. → NoDate（恋爱中同时结束恋爱）", src:"已核对" },
-  { c:"埃莉诺", lv:"昆西牵红线成功", t:"埃莉诺约会话题", say:"呃，不。算了。", type:"雷", note:"维基：Eh, no. Never mind. → EleanorNoDate", src:"已核对" },
+  { c:"埃莉诺", lv:"喜欢(3)", t:"第2话题（埃莉诺问“我不明白你为什么还没有结束这场谈话”）", say:"我在等你做这个决定呢。你是想选择捷径，放任自己发疯？还是从沙发上站起来，奋力一战？", type:"坏结局", note:"维基：I'm waiting for you to make up your mind… → Boolean EleanorNoDate is now true", src:"已核对" },
+  { c:"埃莉诺", lv:"信任(4)", t:"第1话题（埃莉诺问“如果我彻底变了……你会杀了我吗？”）", say:"选：绝不。 → 隔天怪物话题，选：说实话？……那我就得阻止你。  /  会。……它必须被消灭。", type:"坏结局", note:"维基：选 Sure 或怪物话题中的 Yes、Honestly… 均设置 EleanorNoDate（无法约会）；选 Never 仅结束对话", src:"已核对" },
+  { c:"埃莉诺", lv:"亲密(5)", t:"第2话题（埃莉诺提未婚夫）", say:"至少他在死的时候认为他是在做对的事……", type:"坏结局", note:"维基：恋爱中设置 IsDating=false、EleanorNoDate=true；非恋爱同样设置 NoDate", src:"已核对" },
+  { c:"埃莉诺", lv:"亲密(5)", t:"第2话题（问舌头的看法）", say:"挺恶心的，但为了你，我愿意忽略它。", type:"坏结局", note:"维基：It's gross, but for you, I'll look past it. → NoDate（恋爱中同时结束恋爱）", src:"已核对" },
+  { c:"埃莉诺", lv:"昆西牵红线成功", t:"埃莉诺约会话题", say:"呃，不。算了。", type:"坏结局", note:"维基：Eh, no. Never mind. → EleanorNoDate", src:"已核对" },
   { c:"埃莉诺", lv:"挚友(6)·已恋爱", t:"话题", say:"我……哦。我还没准备好做出那种承诺。", type:"分手", note:"维基：I... oh. I'm not ready for that kind of commitment... I'm sorry. → IsDating=false，EleanorNoDate=true", src:"已核对" },
 
   // ---------- 莱蒂 ----------
-  { c:"莱蒂", lv:"喜欢(3)", t:"第6话题", say:"它们不太算是宠物，更像是我养来帮我的“杀手动物”。  /  就像我在乎我自己的枪一样在乎它们。", type:"雷", note:"维基原句：They're less pets and more 'murder animals'… → Lárgate de aquí… {Convo Ends}，未标注锁死", src:"网友攻略" },
-  { c:"莱蒂", lv:"信任(4)", t:"第1话题（莱蒂说完她和亚瑟经历的战争后）", say:"嗯，小人物、小故事罢了。", type:"雷", note:"维基原句：Eh, little people, little stories. → [End]，未标注锁死", src:"网友攻略" },
+  { c:"莱蒂", lv:"喜欢(3)", t:"第6话题", say:"它们不太算是宠物，更像是我养来帮我的“杀手动物”。  /  就像我在乎我自己的枪一样在乎它们。", type:"坏结局", note:"维基原句：They're less pets and more 'murder animals'… → Lárgate de aquí… {Convo Ends}，未标注锁死", src:"网友攻略" },
+  { c:"莱蒂", lv:"信任(4)", t:"第1话题（莱蒂说完她和亚瑟经历的战争后）", say:"嗯，小人物、小故事罢了。", type:"坏结局", note:"维基原句：Eh, little people, little stories. → [End]，未标注锁死", src:"网友攻略" },
   { c:"莱蒂", lv:"亲密(5)", t:"第1话题", say:"我受够了这一切。我也受够了你。[分手]", type:"分手", note:"维基原句：I'm not your punching bag, Lettie. And I don't need this. → Run scared, babas {convo. end}（译文“受够了你”与原句语义有差异）", src:"网友攻略" },
-  { c:"莱蒂", lv:"亲密(5)", t:"第2话题", say:"我并不是来告诉你你的行为是否可以被原谅的……", type:"雷", note:"维基原句：I'm not here to tell you what you did can be forgiven or not. → {Convo. Ends}，未标注锁死", src:"网友攻略" },
-  { c:"莱蒂", lv:"亲密(5)", t:"第3话题", say:"看起来你需要振作起来，让自己开心一点……  /  听起来你需要振作起来，允许自己快乐。", type:"雷", note:"维基：Sounds like you need to cheer up and allow yourself to be happy.，未标注锁死", src:"网友攻略" },
+  { c:"莱蒂", lv:"亲密(5)", t:"第2话题", say:"我并不是来告诉你你的行为是否可以被原谅的……", type:"坏结局", note:"维基原句：I'm not here to tell you what you did can be forgiven or not. → {Convo. Ends}，未标注锁死", src:"网友攻略" },
+  { c:"莱蒂", lv:"亲密(5)", t:"第3话题", say:"看起来你需要振作起来，让自己开心一点……  /  听起来你需要振作起来，允许自己快乐。", type:"坏结局", note:"维基：Sounds like you need to cheer up and allow yourself to be happy.，未标注锁死", src:"网友攻略" },
   { c:"莱蒂", lv:"亲密(5)", t:"第5话题（维基：Conversation 5 末段）", say:"我做不到。对不起。[分手]", type:"分手", note:"维基原句：I can't do this. I'm sorry. [Break up]。网友攻略原译为“改变主意……[不和莱蒂约会]”，两者不一致，以维基为准", src:"已核对" },
   { c:"莱蒂", lv:"亲密(5)", t:"第5话题（粗暴拒绝 / 不信任莱蒂）", say:"粗暴拒绝 / 不信任莱蒂", type:"待验证", note:"网友攻略标注为坏结局；维基未找到对应原句（该段选项为其他内容）", src:"网友攻略" },
-  { c:"莱蒂", lv:"亲密(5)·已恋爱", t:"第7话题", say:"我永远都不会离开。故事结束。  （昆西牵红线成功后，莱蒂约会话题选：其实，没事了。）", type:"雷", note:"维基原句：I'm NEVER leaving. End of Story. → Gracias, mi corazon {Convo Ends}；“其实，没事了”维基未找到", src:"网友攻略" },
-  { c:"莱蒂", lv:"挚友(6)", t:"话题", say:"嗯？我又打瞌睡了。  /  恋爱前提下：我并没有那么强烈的感觉，对不起……", type:"雷", note:"维基原句：Hmm? I dozed off again. → Jajaja hear me out（未标注锁死）；恋爱前提的第二句维基未找到", src:"网友攻略" },
+  { c:"莱蒂", lv:"亲密(5)·已恋爱", t:"第7话题", say:"我永远都不会离开。故事结束。  （昆西牵红线成功后，莱蒂约会话题选：其实，没事了。）", type:"坏结局", note:"维基原句：I'm NEVER leaving. End of Story. → Gracias, mi corazon {Convo Ends}；“其实，没事了”维基未找到", src:"网友攻略" },
+  { c:"莱蒂", lv:"挚友(6)", t:"话题", say:"嗯？我又打瞌睡了。  /  恋爱前提下：我并没有那么强烈的感觉，对不起……", type:"坏结局", note:"维基原句：Hmm? I dozed off again. → Jajaja hear me out（未标注锁死）；恋爱前提的第二句维基未找到", src:"网友攻略" },
 
   // ---------- 新四人 ----------
   { c:"弗莱尔", lv:"亲密(5)", t:"第1话题（坏结局）", say:"学会合作意味着再也没有人能伤害你们中的*任何*一个。  /  难怪她会这么疯狂。她不就是所有这些悲伤和感染者的集合体吗？", type:"坏结局", note:"维基原句：Learning to work together means nobody can ever hurt *either of* you again.，对话继续、未结束；“难怪她会这么疯狂”维基未找到（待验证）；“坏结局”为网友攻略说法，维基无此概念", src:"网友攻略" },
@@ -371,7 +385,12 @@ function render() {
   const tip = document.getElementById("tip");
   let items;
   if (q) {
-    items = DATA.filter(d => [d.c, d.lv, d.t, d.say, d.note || "", d.type].join(" ").includes(q));
+    const ql = q.toLowerCase();
+    items = DATA.filter(d => {
+      const hay = [d.c, d.lv, d.t, d.say, d.note || "", d.type,
+        (TYPES[d.type] || {}).label || "", CHAR_EN[d.c] || ""].join(" ").toLowerCase();
+      return hay.includes(ql);
+    });
     tip.textContent = `搜索“${q}”：${items.length} 条`;
   } else {
     items = DATA.filter(d => d.c === currentChar);
