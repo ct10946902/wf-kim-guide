@@ -2,7 +2,7 @@
 
 《Warframe》即时通（动态即时通讯 / KIM）的对话选项速查表。单页 HTML，无依赖，离线也能用。
 
-- **在线版**：部署 GitHub Pages 后访问 `https://<用户名>.github.io/wf-kim-guide/`
+- **在线版**：<https://ct10946902.github.io/wf-kim-guide/>
 - **本地版**：直接双击 `index.html`
 
 ## 内容
